@@ -28,7 +28,7 @@ That reading comes from [an example dump](examples/macbook-pro-charging.plist) o
   - Its name and its rated watts.
   - The voltage and current it negotiated with the Mac over USB Power Delivery.
   - A note when the two don't match (a 3 A cable, or the Mac's own limit), or when the charger is too weak for a MacBook.
-- **What the Mac draws right now**, from the power telemetry of Apple silicon Macs.
+- **What the Mac draws right now**, from the power telemetry of Apple silicon Macs. While charging, Juice also shows how much of the charger's power goes into the battery.
 - **`--watch`** prints a line every 2 seconds. Use it to see what an app costs, or whether a charger keeps up.
 - **`--from FILE`** reads a saved `ioreg` dump. Someone with a battery problem can send you one line of output, and you can read their battery.
 - **`--json`** for scripts and status bars.
@@ -77,7 +77,7 @@ juice --from battery.plist
 time      charge  state        battery      Mac
 21:04:10  63%     discharging     -7.3 W     7.3 W
 21:04:12  63%     discharging    -12.9 W    12.9 W
-21:04:14  63%     charging       +24.6 W    38.2 W
+21:04:14  63%     charging       +24.6 W    13.6 W
 ```
 
 ## How it works
@@ -91,9 +91,9 @@ macOS keeps the battery's state in the I/O Registry, under `AppleSmartBattery`, 
 | State | `IsCharging`, `ExternalConnected` and `FullyCharged`; minutes from `AvgTimeToFull` and `AvgTimeToEmpty` (65535 means no estimate yet) |
 | Battery power | `Voltage` × `InstantAmperage` (positive when charging) |
 | Charger | `AdapterDetails`: `Name`, `Watts`, and the negotiated `AdapterVoltage` and `Current` |
-| Mac power | `PowerTelemetryData`: `SystemPowerIn` on the charger, `SystemLoad` on battery (Apple silicon) |
+| Mac power | `PowerTelemetryData` on Apple silicon: `SystemLoad` is what the Mac uses, `SystemPowerIn` what the charger supplies (battery charging included) |
 
-`swift test` runs 11 tests against registry fixtures. They cover Apple silicon and Intel layouts, every charge state, chargers that are weak or limited, a worn battery, and parsing an `ioreg` dump. They also include a sanity check on the Mac running them.
+`swift test` runs 12 tests against registry fixtures. They cover Apple silicon and Intel layouts, every charge state, chargers that are weak or limited, a worn battery, and parsing an `ioreg` dump. They also include a sanity check on the Mac running them.
 
 ## Build from source
 

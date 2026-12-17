@@ -1,7 +1,7 @@
 import Foundation
 import JuiceKit
 
-enum Juice { static let version = "0.1.0" }
+enum Juice { static let version = "0.1.1" }
 
 let usage = """
 juice \(Juice.version) · your MacBook's battery and charger, in plain words
