@@ -35,10 +35,20 @@ final class BatteryTests: XCTestCase {
 
     func testCharging() throws {
         let b = try XCTUnwrap(Battery(registry: appleSilicon(["IsCharging": true, "CurrentCapacity": 41, "AvgTimeToFull": 75,
-                                                              "InstantAmperage": 2100, "Voltage": 11800])))
+                                                              "InstantAmperage": 2100, "Voltage": 11800,
+                                                              "PowerTelemetryData": ["SystemPowerIn": 38000, "SystemLoad": 13100]])))
         XCTAssertEqual(b.state, .charging)
         XCTAssertEqual(b.minutesLeft, 75)
         XCTAssertEqual(try XCTUnwrap(b.batteryWatts), 24.78, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(b.systemWatts), 13.1, accuracy: 1e-9, "the Mac's own use, not the charger's input")
+        XCTAssertEqual(try XCTUnwrap(b.inputWatts), 38.0, accuracy: 1e-9)
+    }
+
+    /// Without SystemLoad, the Mac's use is the charger's input minus what goes into the battery.
+    func testChargingWithoutSystemLoad() throws {
+        let b = try XCTUnwrap(Battery(registry: appleSilicon(["IsCharging": true, "InstantAmperage": 2100, "Voltage": 11800,
+                                                              "PowerTelemetryData": ["SystemPowerIn": 38000]])))
+        XCTAssertEqual(try XCTUnwrap(b.systemWatts), 13.22, accuracy: 1e-9)
     }
 
     func testOnBattery() throws {
@@ -50,6 +60,7 @@ final class BatteryTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(b.batteryWatts), -7.259, accuracy: 1e-9)
         XCTAssertEqual(try XCTUnwrap(b.systemWatts), 7.26, accuracy: 1e-9)
         XCTAssertNil(b.charger, "no charger details when unplugged")
+        XCTAssertNil(b.inputWatts)
     }
 
     func testFull() throws {

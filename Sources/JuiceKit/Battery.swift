@@ -28,8 +28,10 @@ public struct Battery: Codable, Sendable, Equatable {
     public var minutesLeft: Int?
     /// Power into (positive) or out of (negative) the battery, watts.
     public var batteryWatts: Double?
-    /// What the whole Mac is drawing, watts (Apple silicon only).
+    /// What the Mac itself uses, watts (Apple silicon only).
     public var systemWatts: Double?
+    /// What the charger supplies, watts: the Mac's own use plus what goes into the battery (Apple silicon only).
+    public var inputWatts: Double?
     /// Battery temperature, °C, when the Mac reports it.
     public var temperature: Double?
     public var charger: Charger?
@@ -101,8 +103,15 @@ extension Battery {
             batteryWatts = Double(volts) * Double(amps) / 1_000_000
         }
         if let telemetry = p["PowerTelemetryData"] as? [String: Any] {
-            let key = plugged ? "SystemPowerIn" : "SystemLoad"
-            if let milliwatts = telemetry[key] as? Int, milliwatts > 0 { systemWatts = Double(milliwatts) / 1000 }
+            func watts(_ key: String) -> Double? {
+                guard let milliwatts = telemetry[key] as? Int, milliwatts > 0 else { return nil }
+                return Double(milliwatts) / 1000
+            }
+            // SystemLoad is what the Mac itself uses. SystemPowerIn is what the charger supplies, which also
+            // covers charging the battery, so it only stands in (minus the charging) when SystemLoad is missing.
+            if plugged { inputWatts = watts("SystemPowerIn") }
+            let intoBattery = max(batteryWatts ?? 0, 0)
+            systemWatts = watts("SystemLoad") ?? inputWatts.map { max($0 - intoBattery, 0) }
         }
         if let raw = int("Temperature"), raw > 0 { temperature = Double(raw) / 100 }
 

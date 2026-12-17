@@ -71,7 +71,11 @@ enum Format {
             row("Charger", c.watts.map { "\($0) W" } ?? "—", detail)
         }
         if let w = b.systemWatts {
-            row("Mac draws", one(w) + " W", b.state == .discharging ? "from the battery" : "from the charger")
+            var detail = b.state == .discharging ? "from the battery" : "from the charger"
+            if b.state == .charging, let input = b.inputWatts, let into = b.batteryWatts, into > 0 {
+                detail = "the charger supplies \(one(input)) W, \(one(into)) W of it into the battery"
+            }
+            row("Mac draws", one(w) + " W", detail)
         }
         if let t = b.temperature { row("Temperature", one(t) + " °C", "") }
 
