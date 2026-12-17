@@ -4,9 +4,10 @@ import PackageDescription
 let package = Package(
     name: "Juice",
     platforms: [.macOS(.v13)],
-    products: [.library(name: "JuiceKit", targets: ["JuiceKit"])],
+    products: [.executable(name: "juice", targets: ["juice"])],
     targets: [
         .target(name: "JuiceKit"),
+        .executableTarget(name: "juice", dependencies: ["JuiceKit"]),
         .testTarget(name: "JuiceKitTests", dependencies: ["JuiceKit"]),
     ]
 )
