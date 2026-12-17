@@ -15,7 +15,7 @@ extension Battery {
         }
         if let c = charger, let watts = c.watts {
             if watts < 30 {
-                notes.append(Note(level: .warning, text: "A \(watts) W charger is weaker than any MacBook's own; under load the battery can drain while plugged in."))
+                notes.append(Note(level: .warning, text: "A \(watts) W charger is below the smallest one Apple ships with current MacBooks (30 W); under load the battery can drain while plugged in."))
             }
             if let agreed = c.negotiatedWatts, agreed < Double(watts) - 5 {
                 let shown = String(format: "%.0f", agreed)
