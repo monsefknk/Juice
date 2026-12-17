@@ -36,7 +36,13 @@ That reading comes from [an example dump](examples/macbook-pro-charging.plist) o
 
 ## Install
 
-Download `juice-macos-universal.tar.gz` from the [latest release](https://github.com/monsefknk/Juice/releases/latest), then:
+With [Homebrew](https://brew.sh):
+
+```bash
+brew install monsefknk/tap/juice
+```
+
+Or download `juice-macos-universal.tar.gz` from the [latest release](https://github.com/monsefknk/Juice/releases/latest), then:
 
 ```bash
 tar -xzf juice-macos-universal.tar.gz
@@ -107,7 +113,7 @@ Needs macOS 13 or later and Xcode 16 or later.
 
 ## Roadmap
 
-- [ ] A Homebrew tap
+- [x] A Homebrew tap: `brew install monsefknk/tap/juice`
 - [ ] `juice log`: record health and cycles over months, and estimate when the battery reaches 80%
 - [ ] A menu bar variant showing live watts
 - [ ] Battery temperature on Macs that leave it out of this entry
