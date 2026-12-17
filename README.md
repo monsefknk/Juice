@@ -109,13 +109,13 @@ Needs macOS 13 or later and Xcode 16 or later.
 - [ ] A Homebrew tap
 - [ ] `juice log`: record health and cycles over months, and estimate when the battery reaches 80%
 - [ ] A menu bar variant showing live watts
-- [ ] Battery temperature on Apple silicon, if a public key for it appears
+- [ ] Battery temperature on Macs that leave it out of this entry
 
 ## Known limitations
 
 - **The registry keys aren't documented API.** They're public to read, but Apple can rename them. Juice skips any reading it can't find rather than guessing.
 - **Why charging is paused is a guess.** macOS doesn't say whether Optimized Battery Charging, a charge limit or heat is holding the charge, so Juice names the likely causes.
-- **No temperature on Apple silicon.** Apple silicon Macs don't report battery temperature in this entry, so Juice shows it only on Intel Macs.
+- **Temperature only where the Mac reports it.** The Apple silicon MacBook Air Juice was built on leaves the battery temperature out of this entry. Juice shows it when it's there, as on Intel Macs.
 - **Desktop Macs** have no battery, and Juice says so.
 - **The release binary isn't notarized.** See [Install](#install) for the one-line fix.
 
