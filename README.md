@@ -23,7 +23,7 @@ That reading comes from [an example dump](examples/macbook-pro-charging.plist) o
 
 - **Battery health** as macOS measures it: the capacity the battery holds now against the capacity it had when new, in mAh.
 - **Cycle count**, next to the cycle count Apple designs the battery for (1,000 on recent MacBooks).
-- **Charge state in words:** charging (at how many watts, and full in how long), full, on battery (with the time left), or *plugged in but not charging*. For that last one, Juice says why macOS holds the charge.
+- **Charge state in words:** charging (at how many watts, and full in how long), full, on battery (with the time left), or *plugged in but not charging*. For that last one, Juice says what's likely holding the charge: macOS's Optimized Battery Charging, or a charge-limit app such as AlDente, which it recognises by the helper it installs.
 - **The charger:**
   - Its name and its rated watts.
   - The voltage and current it negotiated with the Mac over USB Power Delivery.
@@ -91,9 +91,10 @@ macOS keeps the battery's state in the I/O Registry, under `AppleSmartBattery`, 
 | State | `IsCharging`, `ExternalConnected` and `FullyCharged`; minutes from `AvgTimeToFull` and `AvgTimeToEmpty` (65535 means no estimate yet) |
 | Battery power | `Voltage` × `InstantAmperage` (positive when charging) |
 | Charger | `AdapterDetails`: `Name`, `Watts`, and the negotiated `AdapterVoltage` and `Current` |
+| Charge-limit apps | The helper a known one installs in `/Library/PrivilegedHelperTools` (this Mac only, not with `--from`) |
 | Mac power | `PowerTelemetryData` on Apple silicon: `SystemLoad` is what the Mac uses, `SystemPowerIn` what the charger supplies (battery charging included) |
 
-`swift test` runs 12 tests against registry fixtures. They cover Apple silicon and Intel layouts, every charge state, chargers that are weak or limited, a worn battery, and parsing an `ioreg` dump. They also include a sanity check on the Mac running them.
+`swift test` runs 14 tests against registry fixtures. They cover Apple silicon and Intel layouts, every charge state, chargers that are weak or limited, a worn battery, and parsing an `ioreg` dump. They also include a sanity check on the Mac running them.
 
 ## Build from source
 
@@ -114,7 +115,7 @@ Needs macOS 13 or later and Xcode 16 or later.
 ## Known limitations
 
 - **The registry keys aren't documented API.** They're public to read, but Apple can rename them. Juice skips any reading it can't find rather than guessing.
-- **Why charging is paused is a guess.** macOS doesn't say whether Optimized Battery Charging, a charge limit or heat is holding the charge, so Juice names the likely causes.
+- **Why charging is paused is a guess.** macOS doesn't say whether Optimized Battery Charging, a charge-limit app or heat is holding the charge, so Juice names the likely causes. Among charge-limit apps it recognises only AlDente so far; pull requests for others are welcome.
 - **Temperature only where the Mac reports it.** The Apple silicon MacBook Air Juice was built on leaves the battery temperature out of this entry. Juice shows it when it's there, as on Intel Macs.
 - **Desktop Macs** have no battery, and Juice says so.
 - **The release binary isn't notarized.** See [Install](#install) for the one-line fix.

@@ -44,7 +44,7 @@ enum Format {
         }
     }
 
-    static func report(_ b: Battery, style st: Style) -> String {
+    static func report(_ b: Battery, limiters: [String] = [], style st: Style) -> String {
         var lines = [st.bold("Battery") + "  " + st.bold("\(b.percent)%") + st.dim(" · " + state(b)), ""]
         func row(_ label: String, _ value: String, _ detail: String, _ level: Level = .info) {
             lines.append("  " + label.padded(13) + st.tint(value.padded(9), level) + st.dim(detail))
@@ -79,8 +79,9 @@ enum Format {
         }
         if let t = b.temperature { row("Temperature", one(t) + " °C", "") }
 
-        if !b.notes.isEmpty { lines.append("") }
-        for note in b.notes {
+        let notes = b.notes(limiters: limiters)
+        if !notes.isEmpty { lines.append("") }
+        for note in notes {
             let level: Level = note.level == .warning ? .warning : .info
             for (i, line) in wrap(note.text, width: 92).enumerated() { lines.append("  " + (i == 0 ? st.mark(level) : " ") + " " + line) }
         }

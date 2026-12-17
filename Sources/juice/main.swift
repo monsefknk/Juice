@@ -1,7 +1,7 @@
 import Foundation
 import JuiceKit
 
-enum Juice { static let version = "0.1.1" }
+enum Juice { static let version = "0.1.2" }
 
 let usage = """
 juice \(Juice.version) · your MacBook's battery and charger, in plain words
@@ -62,15 +62,19 @@ guard let battery = read() else {
 }
 let style = Style(on: Terminal.colorEnabled(disabled: arguments.contains("--no-color") || arguments.contains("--json")))
 
+// Charge-limit apps on this Mac; a dump from another Mac says nothing about them.
+let limiters = dump == nil ? ChargeLimiter.installed() : []
+
 struct Output: Encodable {
     var battery: Battery
     var health: Double?
+    var chargeLimiters: [String]
 }
 
 if arguments.contains("--json") {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-    if let data = try? encoder.encode(Output(battery: battery, health: battery.health)) {
+    if let data = try? encoder.encode(Output(battery: battery, health: battery.health, chargeLimiters: limiters)) {
         Terminal.say(String(decoding: data, as: UTF8.self))
     }
 } else if arguments.contains("--watch") || arguments.contains("-w") {
@@ -81,5 +85,5 @@ if arguments.contains("--json") {
         Thread.sleep(forTimeInterval: 2)
     }
 } else {
-    Terminal.say(Format.report(battery, style: style))
+    Terminal.say(Format.report(battery, limiters: limiters, style: style))
 }

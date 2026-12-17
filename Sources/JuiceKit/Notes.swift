@@ -7,11 +7,17 @@ public struct Note: Sendable, Equatable {
 }
 
 extension Battery {
-    /// Things worth knowing about this reading, in plain words.
-    public var notes: [Note] {
+    /// Things worth knowing about this reading, in plain words. `limiters` names the charge-limit apps
+    /// installed on the Mac the reading comes from, if known.
+    public func notes(limiters: [String] = []) -> [Note] {
         var notes: [Note] = []
         if state == .held {
-            notes.append(Note(level: .info, text: "macOS pauses charging, usually at 80%, to slow battery ageing (Optimized Battery Charging), and also when the battery is warm."))
+            if limiters.isEmpty {
+                notes.append(Note(level: .info, text: "macOS pauses charging, usually at 80%, to slow battery ageing (Optimized Battery Charging), and also when the battery is warm."))
+            } else {
+                let names = limiters.joined(separator: " and ")
+                notes.append(Note(level: .info, text: "Charging is paused, probably by \(names): it's installed, and it caps the charge to slow battery ageing. macOS can also pause charging (Optimized Battery Charging, or a warm battery)."))
+            }
         }
         if let c = charger, let watts = c.watts {
             if watts < 30 {

@@ -95,22 +95,37 @@ final class BatteryTests: XCTestCase {
 
 final class NoteTests: XCTestCase {
     func testHeldChargeIsExplained() throws {
-        let notes = try XCTUnwrap(Battery(registry: appleSilicon())).notes
+        let notes = try XCTUnwrap(Battery(registry: appleSilicon())).notes()
         XCTAssertEqual(notes.count, 1)
         XCTAssertTrue(notes[0].text.hasPrefix("macOS pauses charging"))
     }
 
     func testWeakChargerAndLimitedContract() throws {
         let weak = try XCTUnwrap(Battery(registry: appleSilicon(["IsCharging": true, "AdapterDetails": ["Watts": 20, "AdapterVoltage": 9000, "Current": 2220]])))
-        XCTAssertEqual(weak.notes.map(\.level), [.warning])
+        XCTAssertEqual(weak.notes().map(\.level), [.warning])
         let limited = try XCTUnwrap(Battery(registry: appleSilicon(["IsCharging": true, "AdapterDetails": ["Watts": 96, "AdapterVoltage": 20000, "Current": 3000]])))
-        XCTAssertEqual(limited.notes.count, 1)
-        XCTAssertTrue(limited.notes[0].text.contains("agreed to 60 W"), limited.notes[0].text)
+        XCTAssertEqual(limited.notes().count, 1)
+        XCTAssertTrue(limited.notes()[0].text.contains("agreed to 60 W"), limited.notes()[0].text)
+    }
+
+    func testHeldByAChargeLimiter() throws {
+        let notes = try XCTUnwrap(Battery(registry: appleSilicon())).notes(limiters: ["AlDente Pro"])
+        XCTAssertEqual(notes.count, 1)
+        XCTAssertTrue(notes[0].text.hasPrefix("Charging is paused, probably by AlDente Pro"), notes[0].text)
+    }
+
+    func testFindsChargeLimiterHelpers() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("juice-helpers-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        XCTAssertEqual(ChargeLimiter.installed(helperFolder: folder.path), [])
+        try Data().write(to: folder.appendingPathComponent("com.apphousekitchen.aldente-pro.helper"))
+        XCTAssertEqual(ChargeLimiter.installed(helperFolder: folder.path), ["AlDente Pro"])
     }
 
     func testWornBattery() throws {
         let worn = try XCTUnwrap(Battery(registry: appleSilicon(["IsCharging": true, "BatteryData": ["AppleRawMaxCapacity": 3400, "DesignCapacity": 4563]])))
-        XCTAssertEqual(worn.notes.map(\.level), [.warning])
+        XCTAssertEqual(worn.notes().map(\.level), [.warning])
     }
 
     func testReadsAnIoregDump() throws {
